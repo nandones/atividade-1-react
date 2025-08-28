@@ -1,69 +1,70 @@
-# React + TypeScript + Vite
+# Atividade 1 de Tópicos Especiais em Programação, 8a Fase:
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Este repositório é um pequeno projeto em React + TypeScript criado com Vite para demonstrar componentes e hooks básicos.
 
-Currently, two official plugins are available:
+## O que é um componente (component)?
+Um componente é uma unidade reutilizável de UI que encapsula markup, estilos e comportamento. Neste projeto os componentes principais são:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `Card` — componente de container reutilizável que recebe título e conteúdo. Implementação: [src/components/Card.tsx](src/components/Card.tsx). Uso: usado várias vezes em [src/App.tsx](src/App.tsx) para agrupar exemplos.
+  - Exportado como [`Card`](src/components/Card.tsx).
+  - Internamente usa o hook de contexto de tema: [`useTheme`](src/context/ThemeContext.tsx) para adaptar cores.
+  - Recebe por parâmetro (props:)
+      1. ``children:`` conteúdo interno do card (qualquer JSX).
+      2. ``title:`` texto do título exibido no topo do card.
+      3. ``headingLevel:`` define qual tag de título será usada (h1..h6). Padrão é "h3".
+      4.  O Card também consome o tema via useTheme() internamente para ajustar cores.
+         
+- `Typography` — componente leve para renderizar elementos de título (`h1`..`h6`) com estilos padrão. Implementação: [src/components/Typography.tsx](src/components/Typography.tsx).
+  - Exportado como [`Typography`](src/components/Typography.tsx).
+  - Aceita prop `variant` para escolher a tag (`h1`..`h6`) e `style`/`className` para personalizações rápidas.
+  - Recebe por parâmetro (props):
+      1. ``variant:`` determina a tag HTML (h1..h6) e aplica estilos padrão.
+      2. ``children:`` texto ou elementos dentro do título.
+      3. ``style:`` estilos inline adicionais (fundem-se com os estilos padrão).
+      4. ``className:`` classe CSS adicional.
 
-## Expanding the ESLint configuration
+Exemplo de onde são usados: as chamadas a [`Card`](src/components/Card.tsx) e [`Typography`](src/components/Typography.tsx) estão em [src/App.tsx](src/App.tsx).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## O que é um hook?
+Hooks são funções do React que permitem usar estado e outros recursos do React em componentes funcionais. Vantagens:
+- Evitam classes e facilitam a organização do estado e efeitos colaterais.
+- Permitem compartilhar lógica entre componentes (via hooks customizados).
+- Tornam o código mais previsível e testável.
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Hooks usados neste projeto (em [src/App.tsx](src/App.tsx) e [src/context/ThemeContext.tsx](src/context/ThemeContext.tsx)):
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+- useReducer
+  - Onde: em [`App`](src/App.tsx) para gerenciar um contador.
+  - O que faz: substitui state complexo; aqui o reducer `counterReducer` (em [`src/App.tsx`](src/App.tsx)) recebe ações (`increment`, `decrement`, `reset`) e retorna novo estado.
+  - Benefício: lógica de atualização centralizada e previsível.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- useRef
+  - Onde: em [`App`](src/App.tsx) para referenciar o input (`inputRef`).
+  - O que faz: mantém referência mutável a um elemento DOM para focar o input sem causar re-render.
+  - Benefício: acesso direto ao DOM sem mexer no fluxo de renderização.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- useMemo
+  - Onde: em [`App`](src/App.tsx) para calcular `doubleValue` (dobro do contador).
+  - O que faz: memoiza um valor calculado e só recalcula quando dependências mudam.
+  - Benefício: evita recomputações desnecessárias em renderizações.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- useCallback
+  - Onde: em [`App`](src/App.tsx) para criar `focusInput` memorizado.
+  - O que faz: retorna função memorizada para manter identidade estável entre renders.
+  - Benefício: útil quando a função é passada para filhos ou usada em dependências de outros hooks.
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- useContext (via hook customizado `useTheme`)
+  - Onde: [`useTheme`](src/context/ThemeContext.tsx) é usado em [`App`](src/App.tsx) e em [`Card`](src/components/Card.tsx).
+  - Implementação: [`ThemeProvider`](src/context/ThemeContext.tsx) fornece `{ theme, toggleTheme }` para toda a árvore.
+  - O que faz: compartilhamento de estado global (tema) sem prop-drilling.
+  - Benefício: facilita acesso a valores globais (ex.: tema) em qualquer componente.
+
+## Executar localmente
+Instale dependências e rode o servidor de desenvolvimento:
+
+yarn
+```java
+yarn set version 4.9.2
+yarn
+yarn dev
 ```
